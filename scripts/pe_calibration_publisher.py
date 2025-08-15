@@ -7,7 +7,7 @@ import yaml
 import cv2
 import numpy as np
 from sensor_msgs.msg import CameraInfo
-from sensor_msgs.msg import Image
+from sensor_msgs.msg import CompressedImage
 
 roslib.load_manifest('pe_camerainfo_publisher')
 
@@ -21,15 +21,16 @@ class PeCameraInfoPublisher:
         self.__calibration_yaml = rospy.get_param('~calibration_yaml', '/')
         self.__is_fish_eye = rospy.get_param('~fisheye', False)
         self.__alpha = rospy.get_param('~alpha', 0.0)
+        self.__output_topic = rospy.get_param('~output_topic', '/')
 
         self.__camera_info_msg = self.__parse_yaml(self.__calibration_yaml)
         rospy.loginfo("YAML Parsed correctly: {}".format(self.__calibration_yaml))
 
-        rospy.loginfo("Subscribed to: {} [sensor_msgs/Image]".format(self.__input_topic))
-        rospy.Subscriber(self.__input_topic, Image, self.__image_callback)
+        rospy.loginfo("Subscribed to: {} [sensor_msgs/CompressedImage]".format(self.__input_topic))
+        rospy.Subscriber(self.__input_topic, CompressedImage, self.__image_callback)
 
-        rospy.loginfo("Publishing to: {} [sensor_msgs/CameraInfo]".format("camera_info"))
-        self.__camera_info_pub = rospy.Publisher("camera_info", CameraInfo, queue_size=1)
+        rospy.loginfo("Publishing to: {} [sensor_msgs/CameraInfo]".format(self.__output_topic))
+        self.__camera_info_pub = rospy.Publisher(self.__output_topic, CameraInfo, queue_size=1)
 
         rospy.spin()
 
