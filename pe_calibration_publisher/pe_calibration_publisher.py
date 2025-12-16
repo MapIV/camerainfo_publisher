@@ -7,6 +7,7 @@ import numpy as np
 
 from rclpy.node import Node
 from sensor_msgs.msg import CameraInfo, Image, CompressedImage
+from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
 
 
 class PeCalibrationPublisher(Node):
@@ -24,18 +25,24 @@ class PeCalibrationPublisher(Node):
         self.__camera_info_msg = self.__parse_yaml(self._filename)
         self.info_publisher_ = self.create_publisher(CameraInfo, 'camera_info', 10)
 
+        qos_profile = QoSProfile(
+            reliability=ReliabilityPolicy.BEST_EFFORT,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=10
+        )
+
         if self._use_raw:
             self.image_sub_ = self.create_subscription(
                 Image,
                 self._input_topic,
                 self.image_callback,
-                10)
+                qos_profile)
         else:
             self.image_sub_ = self.create_subscription(
                 CompressedImage,
                 self._input_topic+'/compressed',
                 self.image_callback,
-                10)
+                qos_profile)
 
         self.get_logger().info('Loaded file: {}'.format(self._filename))
         self.counter = 0
